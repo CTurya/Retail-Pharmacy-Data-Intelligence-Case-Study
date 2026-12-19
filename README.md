@@ -108,14 +108,15 @@ The review also identified inconsistent definitions between reports with similar
 
 ## 3. Submission Contents
 
-| File | Description |
+| File / Deliverable | Description |
 |---|---|
-| `README.md` | Project overview, findings and instructions |
+| `README.md` | Project overview, key findings, architecture and execution instructions |
 | `views.sql` | SQL scripts for creating governed analytical views |
 | `SUBMISSION.md` | Detailed business analysis, metric definitions, assumptions and recommendations |
+| `Key Findings Report` | Consolidated summary of the key business findings, performance insights and recommendations |
 | `Head_of_Retail.lvdash.json` | Interactive retail dashboard |
-| `Pharmacy_Data_Intelligence_agent.ipynb` | Data profiling, analysis and Genie Agent setup |
-| `Data agent report.pdf` | Genie Agent scope, architecture, benchmark testing results and limitations |
+| `Pharmacy_Data_Intelligence_agent.ipynb` | Python-based data profiling, analysis and Genie Agent setup |
+| `Data agent report.pdf` | Genie Agent architecture, benchmark testing results and limitations |
 
 ---
 
