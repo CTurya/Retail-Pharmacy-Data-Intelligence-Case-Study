@@ -1,0 +1,1120 @@
+{
+  "datasets": [
+    {
+      "name": "kpi",
+      "displayName": "Anchor",
+      "queryLines": [
+        "SELECT * FROM workspace.pharmacy_intelligence.dash_anchor"
+      ]
+    },
+    {
+      "name": "ytd",
+      "displayName": "Category YTD",
+      "queryLines": [
+        "SELECT category, prior_ytd, current_ytd, growth FROM workspace.pharmacy_intelligence.dash_category_ytd"
+      ]
+    },
+    {
+      "name": "mon",
+      "displayName": "Monthly",
+      "queryLines": [
+        "SELECT month, net_sales, transactions, basket_value FROM workspace.pharmacy_intelligence.dash_monthly WHERE is_complete"
+      ]
+    },
+    {
+      "name": "cm",
+      "displayName": "Category by month",
+      "queryLines": [
+        "SELECT month, category, net_sales FROM workspace.pharmacy_intelligence.dash_category_month"
+      ]
+    },
+    {
+      "name": "stor",
+      "displayName": "Store growth",
+      "queryLines": [
+        "SELECT store_name, province, store_format, year_earlier, latest, growth FROM workspace.pharmacy_intelligence.dash_store_growth"
+      ]
+    },
+    {
+      "name": "mem",
+      "displayName": "Member spend",
+      "queryLines": [
+        "SELECT tier, purchasing_members, spend_per_member FROM workspace.pharmacy_intelligence.dash_member_spend"
+      ]
+    },
+    {
+      "name": "mar",
+      "displayName": "Margin",
+      "queryLines": [
+        "SELECT category, margin_pct, cost_coverage FROM workspace.pharmacy_intelligence.dash_margin"
+      ]
+    },
+    {
+      "name": "mkt",
+      "displayName": "Marketing vs gold",
+      "queryLines": [
+        "SELECT category, SUM(marketing_sales) AS marketing_sales, SUM(gold_net_sales) AS gold_net_sales, SUM(marketing_sales)/SUM(gold_net_sales) - 1 AS difference_pct FROM workspace.pharmacy_intelligence.dash_marketing_recon GROUP BY category"
+      ]
+    },
+    {
+      "name": "camp",
+      "displayName": "Campaign",
+      "queryLines": [
+        "SELECT audience_group, members, avg_pre_spend, avg_post_spend, avg_change FROM workspace.pharmacy_intelligence.dash_campaign"
+      ]
+    },
+    {
+      "name": "leg",
+      "displayName": "Legacy reports",
+      "queryLines": [
+        "SELECT report_id, report_name, owner_team, views_90d, last_viewed, is_low_use FROM workspace.pharmacy_intelligence.dash_legacy"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "main",
+      "displayName": "Head of Retail",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "title",
+            "textbox_spec": "# Retail Pharmacy: monthly view for the Head of Retail\nNet sales are after discounts and returns, including dispensing fees. Latest month is excluded when partial."
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "k1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ytd",
+                  "fields": [
+                    {
+                      "expression": "SUM(`current_ytd`)",
+                      "name": "ytd_net"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "ytd_net",
+                  "displayName": "Net sales, fiscal year to date",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "ZAR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Net sales, fiscal year to date"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ytd",
+                  "fields": [
+                    {
+                      "expression": "SUM(`current_ytd`)/SUM(`prior_ytd`) - 1",
+                      "name": "ytd_growth"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "ytd_growth",
+                  "displayName": "YTD growth vs last fiscal year",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "YTD growth vs last fiscal year"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi",
+                  "fields": [
+                    {
+                      "expression": "MAX(`data_through`)",
+                      "name": "data_through"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "data_through",
+                  "displayName": "Data through"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Data through"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "f_cat",
+            "queries": [
+              {
+                "name": "f_cat_ytd",
+                "query": {
+                  "datasetName": "ytd",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`category`",
+                      "name": "category"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "category_associativity"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "f_cat_cm",
+                "query": {
+                  "datasetName": "cm",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`category`",
+                      "name": "category"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "category_associativity"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "f_cat_mar",
+                "query": {
+                  "datasetName": "mar",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`category`",
+                      "name": "category"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "category_associativity"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "f_cat_mkt",
+                "query": {
+                  "datasetName": "mkt",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`category`",
+                      "name": "category"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "category_associativity"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "category",
+                    "displayName": "category",
+                    "queryName": "f_cat_ytd"
+                  },
+                  {
+                    "fieldName": "category",
+                    "displayName": "category",
+                    "queryName": "f_cat_cm"
+                  },
+                  {
+                    "fieldName": "category",
+                    "displayName": "category",
+                    "queryName": "f_cat_mar"
+                  },
+                  {
+                    "fieldName": "category",
+                    "displayName": "category",
+                    "queryName": "f_cat_mkt"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Category"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "l1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mon",
+                  "fields": [
+                    {
+                      "expression": "`month`",
+                      "name": "month"
+                    },
+                    {
+                      "expression": "`net_sales`",
+                      "name": "net_sales"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Month"
+                },
+                "y": {
+                  "fieldName": "net_sales",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Net sales (R)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Net sales by complete month"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "b1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ytd",
+                  "fields": [
+                    {
+                      "expression": "`category`",
+                      "name": "category"
+                    },
+                    {
+                      "expression": "`current_ytd`",
+                      "name": "current_ytd"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Category"
+                },
+                "y": {
+                  "fieldName": "current_ytd",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Net sales (R)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "YTD net sales by category"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "b2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ytd",
+                  "fields": [
+                    {
+                      "expression": "`category`",
+                      "name": "category"
+                    },
+                    {
+                      "expression": "`growth`",
+                      "name": "growth"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Category"
+                },
+                "y": {
+                  "fieldName": "growth",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Growth"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "YTD growth by category (same fiscal days)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 12,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "t1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stor",
+                  "fields": [
+                    {
+                      "expression": "`store_name`",
+                      "name": "store_name"
+                    },
+                    {
+                      "expression": "`province`",
+                      "name": "province"
+                    },
+                    {
+                      "expression": "`store_format`",
+                      "name": "store_format"
+                    },
+                    {
+                      "expression": "`year_earlier`",
+                      "name": "year_earlier"
+                    },
+                    {
+                      "expression": "`latest`",
+                      "name": "latest"
+                    },
+                    {
+                      "expression": "`growth`",
+                      "name": "growth"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "store_name",
+                    "displayName": "store_name",
+                    "title": "store_name",
+                    "visible": true,
+                    "order": 0,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "province",
+                    "displayName": "province",
+                    "title": "province",
+                    "visible": true,
+                    "order": 1,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "store_format",
+                    "displayName": "store_format",
+                    "title": "store_format",
+                    "visible": true,
+                    "order": 2,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "year_earlier",
+                    "displayName": "year_earlier",
+                    "title": "year_earlier",
+                    "visible": true,
+                    "order": 3,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "latest",
+                    "displayName": "latest",
+                    "title": "latest",
+                    "visible": true,
+                    "order": 4,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "growth",
+                    "displayName": "growth",
+                    "title": "growth",
+                    "visible": true,
+                    "order": 5,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Store growth: latest 6 complete months vs a year earlier"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "b3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mem",
+                  "fields": [
+                    {
+                      "expression": "`tier`",
+                      "name": "tier"
+                    },
+                    {
+                      "expression": "`spend_per_member`",
+                      "name": "spend_per_member"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "tier",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Tier"
+                },
+                "y": {
+                  "fieldName": "spend_per_member",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Rand"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "12-month spend per purchasing member, by tier at purchase"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "b4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mar",
+                  "fields": [
+                    {
+                      "expression": "`category`",
+                      "name": "category"
+                    },
+                    {
+                      "expression": "`margin_pct`",
+                      "name": "margin_pct"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Category"
+                },
+                "y": {
+                  "fieldName": "margin_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Margin"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Estimated margin % (costed lines only)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 26,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "t2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mar",
+                  "fields": [
+                    {
+                      "expression": "`category`",
+                      "name": "category"
+                    },
+                    {
+                      "expression": "`margin_pct`",
+                      "name": "margin_pct"
+                    },
+                    {
+                      "expression": "`cost_coverage`",
+                      "name": "cost_coverage"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "category",
+                    "displayName": "category",
+                    "title": "category",
+                    "visible": true,
+                    "order": 0,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "margin_pct",
+                    "displayName": "margin_pct",
+                    "title": "margin_pct",
+                    "visible": true,
+                    "order": 1,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "cost_coverage",
+                    "displayName": "cost_coverage",
+                    "title": "cost_coverage",
+                    "visible": true,
+                    "order": 2,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cost coverage: how much of sales value has a cost price"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 32,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "t3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mkt",
+                  "fields": [
+                    {
+                      "expression": "`category`",
+                      "name": "category"
+                    },
+                    {
+                      "expression": "`marketing_sales`",
+                      "name": "marketing_sales"
+                    },
+                    {
+                      "expression": "`gold_net_sales`",
+                      "name": "gold_net_sales"
+                    },
+                    {
+                      "expression": "`difference_pct`",
+                      "name": "difference_pct"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "category",
+                    "displayName": "category",
+                    "title": "category",
+                    "visible": true,
+                    "order": 0,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "marketing_sales",
+                    "displayName": "marketing_sales",
+                    "title": "marketing_sales",
+                    "visible": true,
+                    "order": 1,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "gold_net_sales",
+                    "displayName": "gold_net_sales",
+                    "title": "gold_net_sales",
+                    "visible": true,
+                    "order": 2,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "difference_pct",
+                    "displayName": "difference_pct",
+                    "title": "difference_pct",
+                    "visible": true,
+                    "order": 3,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Marketing vs gold layer (Jan 2025 to Jun 2026)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 32,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "t4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "camp",
+                  "fields": [
+                    {
+                      "expression": "`audience_group`",
+                      "name": "audience_group"
+                    },
+                    {
+                      "expression": "`members`",
+                      "name": "members"
+                    },
+                    {
+                      "expression": "`avg_pre_spend`",
+                      "name": "avg_pre_spend"
+                    },
+                    {
+                      "expression": "`avg_post_spend`",
+                      "name": "avg_post_spend"
+                    },
+                    {
+                      "expression": "`avg_change`",
+                      "name": "avg_change"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "audience_group",
+                    "displayName": "audience_group",
+                    "title": "audience_group",
+                    "visible": true,
+                    "order": 0,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "members",
+                    "displayName": "members",
+                    "title": "members",
+                    "visible": true,
+                    "order": 1,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "avg_pre_spend",
+                    "displayName": "avg_pre_spend",
+                    "title": "avg_pre_spend",
+                    "visible": true,
+                    "order": 2,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "avg_post_spend",
+                    "displayName": "avg_post_spend",
+                    "title": "avg_post_spend",
+                    "visible": true,
+                    "order": 3,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "avg_change",
+                    "displayName": "avg_change",
+                    "title": "avg_change",
+                    "visible": true,
+                    "order": 4,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "March 2026 campaign: spend per member, treatment vs holdout"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 37,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "t5",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "leg",
+                  "fields": [
+                    {
+                      "expression": "`report_id`",
+                      "name": "report_id"
+                    },
+                    {
+                      "expression": "`report_name`",
+                      "name": "report_name"
+                    },
+                    {
+                      "expression": "`owner_team`",
+                      "name": "owner_team"
+                    },
+                    {
+                      "expression": "`views_90d`",
+                      "name": "views_90d"
+                    },
+                    {
+                      "expression": "`last_viewed`",
+                      "name": "last_viewed"
+                    },
+                    {
+                      "expression": "`is_low_use`",
+                      "name": "is_low_use"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "report_id",
+                    "displayName": "report_id",
+                    "title": "report_id",
+                    "visible": true,
+                    "order": 0,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "report_name",
+                    "displayName": "report_name",
+                    "title": "report_name",
+                    "visible": true,
+                    "order": 1,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "owner_team",
+                    "displayName": "owner_team",
+                    "title": "owner_team",
+                    "visible": true,
+                    "order": 2,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "views_90d",
+                    "displayName": "views_90d",
+                    "title": "views_90d",
+                    "visible": true,
+                    "order": 3,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "last_viewed",
+                    "displayName": "last_viewed",
+                    "title": "last_viewed",
+                    "visible": true,
+                    "order": 4,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "is_low_use",
+                    "displayName": "is_low_use",
+                    "title": "is_low_use",
+                    "visible": true,
+                    "order": 5,
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Legacy reports: usage"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 37,
+            "width": 3,
+            "height": 5
+          }
+        }
+      ]
+    }
+  ]
+}
